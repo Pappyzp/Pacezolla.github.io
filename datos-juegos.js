@@ -82,7 +82,7 @@ const JUEGOS = [
     favorito: false,
     portada: "moonlighter",
     poster: 1,
-    resena: "Lo vento todo bueno, bonito y barato.",
+    resena: "Lo vendo todo bueno, bonito y barato.",
   },
   {
     titulo: "Turnip Boy Commits Tax Evasion",
