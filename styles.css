@@ -56,6 +56,7 @@
   --fuente-texto: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --fuente-ui: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
   --fuente-display: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+
 }
 
 *,
@@ -91,7 +92,7 @@ body {
     radial-gradient(860px 580px at 52% 46%, rgba(255, 255, 255, 0.62) 0%, transparent 70%),
     radial-gradient(780px 600px at 104% 84%, rgba(146, 104, 244, 0.40) 0%, transparent 66%),
     linear-gradient(180deg, #e5cfff 0%, #f6ebff 24%, #f1e1ff 56%, #dfc4fa 100%);
-  background-size: 300px 300px, auto, auto, auto, auto, auto;
+  background-size: auto, auto, auto, auto, auto;
   background-position: center top, center, center, center, center, center;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   background-attachment: fixed;
@@ -306,6 +307,20 @@ button {
   box-shadow:
     0 36px 90px rgba(52, 18, 102, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Patitas blancas como en la web original de Carrd. */
+.inicio::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  background-size: 270px 270px;
+  transform: rotate(-5deg);
+  opacity: 0.62;
+  -webkit-mask-image: radial-gradient(circle at 80% 28%, #000 0%, rgba(0, 0, 0, 0.6) 48%, transparent 82%);
+  mask-image: radial-gradient(circle at 80% 28%, #000 0%, rgba(0, 0, 0, 0.6) 48%, transparent 82%);
+  pointer-events: none;
 }
 
 /* Halo de luz que recorre la esquina inferior. */
@@ -918,7 +933,7 @@ button {
   bottom: -28px;
   width: 150px;
   height: 150px;
-  background: center / contain no-repeat;
+  background: var(--pata) center / contain no-repeat;
   opacity: 0.14;
   transform: rotate(14deg);
   pointer-events: none;
