@@ -918,6 +918,7 @@ button {
   bottom: -28px;
   width: 150px;
   height: 150px;
+  background: center / contain no-repeat;
   opacity: 0.14;
   transform: rotate(14deg);
   pointer-events: none;
