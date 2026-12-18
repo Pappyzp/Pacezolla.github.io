@@ -115,7 +115,7 @@ const JUEGOS = [
     favorito: false,
     portada: "hollowknight",
     poster: 4,
-    resena: "Mi mando le tenía miedo al sendero del dolor.",
+    resena: "Mi mando le tenía miedo al Sendero del Dolor.",
   },
   {
     titulo: "Portal 2 Coop",

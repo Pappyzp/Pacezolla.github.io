@@ -47,14 +47,17 @@
         </p>
 
         <div class="redes" aria-label="Redes sociales">
-          <a class="red" href="https://x.com/Pacezolla" target="_blank" rel="noopener">
-            <span class="punto punto-x" aria-hidden="true"></span> X
-          </a>
           <a class="red" href="https://www.twitch.tv/pacezolla" target="_blank" rel="noopener">
             <span class="punto punto-twitch" aria-hidden="true"></span> Twitch
           </a>
           <a class="red" href="https://www.youtube.com/@Pacezolla" target="_blank" rel="noopener">
             <span class="punto punto-youtube" aria-hidden="true"></span> YouTube
+          </a>
+          <a class="red" href="https://discord.gg/wBKw55kxwY" target="_blank" rel="noopener">
+            <span class="punto punto-discord" aria-hidden="true"></span> Discord
+          </a>          
+          <a class="red" href="https://kick.com/pacezolla" target="_blank" rel="noopener">
+            <span class="punto punto-kick" aria-hidden="true"></span> Kick
           </a>
           <a class="red" href="https://tiktok.com/@pacezolla" target="_blank" rel="noopener">
             <span class="punto punto-tiktok" aria-hidden="true"></span> TikTok
@@ -62,11 +65,8 @@
           <a class="red" href="https://instagram.com/pacezolla" target="_blank" rel="noopener">
             <span class="punto punto-instagram" aria-hidden="true"></span> Instagram
           </a>
-          <a class="red" href="https://discord.gg/wBKw55kxwY" target="_blank" rel="noopener">
-            <span class="punto punto-discord" aria-hidden="true"></span> Discord
-          </a>
-          <a class="red" href="https://kick.com/pacezolla" target="_blank" rel="noopener">
-            <span class="punto punto-kick" aria-hidden="true"></span> Kick
+          <a class="red" href="https://x.com/Pacezolla" target="_blank" rel="noopener">
+            <span class="punto punto-x" aria-hidden="true"></span> X
           </a>
         </div>
       </div>
@@ -219,6 +219,22 @@
       <div class="catalogo">
         <p class="catalogo-logo"><span aria-hidden="true">✦</span> Todo lo que he jugado <span aria-hidden="true">✦</span></p>
 
+        <div class="destacado">
+          <div class="destacado-pista" id="juegos-destacado" aria-label="Carrusel de juegos destacados"></div>
+
+          <div class="destacado-controles">
+            <button class="boton-circulo" id="destacado-anterior" type="button" aria-label="Juego anterior">←</button>
+            <span class="destacado-contador" id="destacado-contador">1 de 33</span>
+            <button class="boton-circulo" id="destacado-siguiente" type="button" aria-label="Juego siguiente">→</button>
+          </div>
+
+          <div class="destacado-info" aria-live="polite">
+            <p class="destacado-meta" id="destacado-meta"></p>
+            <h3 class="destacado-titulo" id="destacado-titulo"></h3>
+            <p class="destacado-nota" id="destacado-nota"></p>
+            <p class="destacado-resena" id="destacado-resena"></p>
+          </div>
+        </div>
         <div class="catalogo-barra">
           <label class="buscador">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -247,24 +263,7 @@
             <span class="catalogo-cuenta" id="juegos-cuenta" aria-live="polite">33 juegos</span>
           </div>
         </div>
-
-        <div class="destacado">
-          <div class="destacado-pista" id="juegos-destacado" aria-label="Carrusel de juegos destacados"></div>
-
-          <div class="destacado-controles">
-            <button class="boton-circulo" id="destacado-anterior" type="button" aria-label="Juego anterior">←</button>
-            <span class="destacado-contador" id="destacado-contador">1 de 33</span>
-            <button class="boton-circulo" id="destacado-siguiente" type="button" aria-label="Juego siguiente">→</button>
-          </div>
-
-          <div class="destacado-info" aria-live="polite">
-            <p class="destacado-meta" id="destacado-meta"></p>
-            <h3 class="destacado-titulo" id="destacado-titulo"></h3>
-            <p class="destacado-nota" id="destacado-nota"></p>
-            <p class="destacado-resena" id="destacado-resena"></p>
-          </div>
-        </div>
-
+        
         <p class="catalogo-etiqueta">Todo el catálogo</p>
         <div class="catalogo-grid" id="juegos-grid"></div>
         <p class="catalogo-vacio" id="juegos-vacio" hidden>No hay juegos que coincidan con la búsqueda.</p>
