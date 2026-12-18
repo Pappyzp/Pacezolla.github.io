@@ -1,7 +1,7 @@
 /* ============================================================
    PACEZOLLA · VTUBER
    Hoja de estilos principal.
-   Estética: sueño morado, patitas, destellos y vidrio suave.
+   Estética: sueño morado, destellos y vidrio suave.
    Las carátulas de los juegos viven en portadas.css.
    ============================================================ */
 
@@ -86,7 +86,6 @@ body {
   color: var(--tinta);
   background-color: #efdfff;
   background-image:
-    var(--patron-patitas-suave),
     radial-gradient(780px 560px at 90% -6%, rgba(255, 166, 222, 0.46) 0%, transparent 64%),
     radial-gradient(840px 640px at -10% 6%, rgba(160, 104, 248, 0.46) 0%, transparent 62%),
     radial-gradient(860px 580px at 52% 46%, rgba(255, 255, 255, 0.62) 0%, transparent 70%),
@@ -307,21 +306,6 @@ button {
   box-shadow:
     0 36px 90px rgba(52, 18, 102, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-
-/* Patitas blancas como en la web original de Carrd. */
-.inicio::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  z-index: -1;
-  background-image: var(--patron-patitas);
-  background-size: 270px 270px;
-  transform: rotate(-5deg);
-  opacity: 0.62;
-  -webkit-mask-image: radial-gradient(circle at 80% 28%, #000 0%, rgba(0, 0, 0, 0.6) 48%, transparent 82%);
-  mask-image: radial-gradient(circle at 80% 28%, #000 0%, rgba(0, 0, 0, 0.6) 48%, transparent 82%);
-  pointer-events: none;
 }
 
 /* Halo de luz que recorre la esquina inferior. */
@@ -635,20 +619,6 @@ button {
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
-/* Patita gigante como marca de agua en cada sección. */
-.seccion::before {
-  content: "";
-  position: absolute;
-  right: -34px;
-  bottom: -30px;
-  width: 210px;
-  height: 210px;
-  background: var(--pata) center / contain no-repeat;
-  opacity: 0.07;
-  transform: rotate(-18deg);
-  pointer-events: none;
-}
-
 .seccion > * {
   position: relative;
   z-index: 1;
@@ -875,7 +845,6 @@ button {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: var(--patron-patitas);
   background-size: 210px 210px;
   opacity: 0.18;
   pointer-events: none;
@@ -949,7 +918,6 @@ button {
   bottom: -28px;
   width: 150px;
   height: 150px;
-  background: var(--pata) center / contain no-repeat;
   opacity: 0.14;
   transform: rotate(14deg);
   pointer-events: none;
@@ -1192,7 +1160,6 @@ button {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: var(--patron-patitas);
   background-size: 210px 210px;
   opacity: 0.34;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 60%);
@@ -2012,7 +1979,6 @@ button {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: var(--patron-patitas);
   background-size: 230px 230px;
   opacity: 0.3;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 68%);
