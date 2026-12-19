@@ -5,34 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pacezolla · VTuber</title>
   <meta name="description" content="Pacezolla es una VTuber semi elfa que hace streams de videojuegos, dibujo y modelado 3D. Descubre sus redes, su historia, formas de apoyo y calendario de directos.">
-  <meta name="theme-color" content="#5b22ad">
+  <meta name="theme-color" content="#ff86bd">
   <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="portadas.css">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
-  <a class="salto-contenido" href="#inicio">Saltar al contenido</a>
+  <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
 
   <header class="cabecera">
     <a class="logo" href="#inicio" aria-label="Pacezolla, volver al inicio">
       <img class="logo-img" src="assets/logo-pacezolla.png" alt="Pacezolla" width="258" height="177">
       <span class="logo-sub">VTuber</span>
     </a>
-    <nav class="menu" aria-label="Navegación principal">
+    <button class="menu-boton" id="menu-boton" type="button" aria-label="Abrir menú" aria-controls="menu-principal" aria-expanded="false">
+      <span class="menu-boton-linea" aria-hidden="true"></span>
+      <span class="menu-boton-linea" aria-hidden="true"></span>
+      <span class="menu-boton-linea" aria-hidden="true"></span>
+    </button>
+    <nav class="menu" id="menu-principal" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
       <a href="#historia">Historia</a>
       <a href="#apoyo">Apoyo</a>
-      <a href="#juegos">Juegos</a>
       <a href="#calendario">Calendario</a>
+      <a href="#juegos">Juegos</a>
     </nav>
   </header>
 
-  <main>
+  <main id="contenido" tabindex="-1">
 
     <!-- ===== Introducción ===== -->
-    <section class="inicio" id="inicio">
+    <section class="inicio pagina activa" id="inicio" data-pagina="inicio">
       <span class="destello destello-1" aria-hidden="true">✦</span>
       <span class="destello destello-2" aria-hidden="true">✦</span>
       <span class="destello destello-3" aria-hidden="true">✧</span>
@@ -69,6 +76,8 @@
             <span class="punto punto-x" aria-hidden="true"></span> X
           </a>
         </div>
+
+        <a class="inicio-siguiente" href="#historia">Siguiente parada: mi historia <span aria-hidden="true">→</span></a>
       </div>
 
       <div class="inicio-avatar">
@@ -87,7 +96,7 @@
     </section>
 
     <!-- ===== Historia ===== -->
-    <section class="seccion revelar" id="historia">
+    <section class="seccion pagina" id="historia" data-pagina="historia">
       <div class="seccion-cabecera">
         <div>
           <p class="etiqueta"><span class="seccion-num">01</span>Mi recorrido</p>
@@ -148,7 +157,7 @@
     </section>
 
     <!-- ===== Apoyo ===== -->
-    <section class="seccion revelar" id="apoyo">
+    <section class="seccion pagina" id="apoyo" data-pagina="apoyo">
       <div class="seccion-cabecera">
         <div>
           <p class="etiqueta"><span class="seccion-num">02</span>Gracias por estar</p>
@@ -205,11 +214,35 @@
       </div>
     </section>
 
-    <!-- ===== Juegos completados ===== -->
-    <section class="seccion revelar" id="juegos">
+     <!-- ===== Calendario =====
+         Para cambiar los directos, edita el archivo directos.js -->
+    <section class="seccion pagina" id="calendario" data-pagina="calendario">
       <div class="seccion-cabecera">
         <div>
-          <p class="etiqueta"><span class="seccion-num">03</span>Completados</p>
+          <p class="etiqueta"><span class="seccion-num">03</span>Horario</p>
+          <h2>Calendario de la semana</h2>
+          <p class="subtitulo">Directos en hora de España. Consulta también las semanas anteriores.</p>
+        </div>
+        <div class="semana-controles">
+          <button class="boton-icono" id="semana-anterior" type="button" aria-label="Semana anterior">←</button>
+          <p class="semana-etiqueta" id="semana-actual" aria-live="polite"></p>
+          <button class="boton-icono" id="semana-siguiente" type="button" aria-label="Semana siguiente">→</button>
+        </div>
+      </div>
+
+      <div class="calendario-scroll">
+        <div class="calendario" id="calendario-dias"></div>
+      </div>
+      <p class="nota-horario">México 10:00 · Perú 11:00 · Chile y Argentina 13:00</p>
+      <p class="pista-scroll">Desliza para ver toda la semana →</p>
+    </section>
+
+
+    <!-- ===== Juegos completados ===== -->
+    <section class="seccion pagina" id="juegos" data-pagina="juegos">
+      <div class="seccion-cabecera">
+        <div>
+          <p class="etiqueta"><span class="seccion-num">04</span>Completados</p>
           <h2>Juegos que he terminado</h2>
           <p class="subtitulo">Todo lo que he jugado y puntuado, agrupado en Indie, AA y AAA.</p>
         </div>
@@ -270,43 +303,55 @@
       </div>
     </section>
 
-    <!-- ===== Calendario =====
-         Para cambiar los directos, edita el archivo directos.js -->
-    <section class="seccion revelar" id="calendario">
-      <div class="seccion-cabecera">
-        <div>
-          <p class="etiqueta"><span class="seccion-num">04</span>Horario</p>
-          <h2>Calendario de la semana</h2>
-          <p class="subtitulo">Directos en hora de España. Consulta también las semanas anteriores.</p>
-        </div>
-        <div class="semana-controles">
-          <button class="boton-icono" id="semana-anterior" type="button" aria-label="Semana anterior">←</button>
-          <p class="semana-etiqueta" id="semana-actual" aria-live="polite"></p>
-          <button class="boton-icono" id="semana-siguiente" type="button" aria-label="Semana siguiente">→</button>
-        </div>
-      </div>
-
-      <div class="calendario-scroll">
-        <div class="calendario" id="calendario-dias"></div>
-      </div>
-      <p class="nota-horario">México 10:00 · Perú 11:00 · Chile y Argentina 13:00</p>
-      <p class="pista-scroll">Desliza para ver toda la semana →</p>
-    </section>
-
   </main>
 
   <footer class="pie">
-    <div class="pie-marca">
-      <span class="pie-logo">
-        <img src="assets/logo-pacezolla.png" alt="" width="258" height="177" loading="lazy">
-      </span>
-      <div>
-        <strong>Pacezolla <span>VTuber</span></strong>
-        <p>Juegos, dibujo y modelado 3D · Directos en Twitch, YouTube y Kick.</p>
+    <div class="pie-grid">
+      <div class="pie-marca">
+        <span class="pie-logo">
+          <img src="assets/logo-pacezolla.png" alt="" width="258" height="177" loading="lazy">
+        </span>
+        <div>
+          <strong>Pacezolla <span>VTuber</span></strong>
+          <p>Juegos, dibujo y modelado 3D. Directos en Twitch, YouTube y Kick.</p>
+        </div>
+      </div>
+
+      <nav class="pie-col" aria-label="Páginas del sitio">
+        <h3>Páginas</h3>
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#historia">Historia</a></li>
+          <li><a href="#apoyo">Apoyo</a></li>
+          <li><a href="#calendario">Calendario</a></li>
+          <li><a href="#juegos">Juegos</a></li>
+        </ul>
+      </nav>
+
+      <div class="pie-col">
+        <h3>Encuéntrame</h3>
+        <ul class="pie-redes">
+          <li><a href="https://www.twitch.tv/pacezolla" target="_blank" rel="noopener">Twitch</a></li>
+          <li><a href="https://www.youtube.com/@Pacezolla" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://kick.com/pacezolla" target="_blank" rel="noopener">Kick</a></li>
+          <li><a href="https://discord.gg/wBKw55kxwY" target="_blank" rel="noopener">Discord</a></li>
+          <li><a href="https://vgen.co/Pappyz_p" target="_blank" rel="noopener">VGen</a></li>
+          <li><a href="https://ko-fi.com/pappyzp" target="_blank" rel="noopener">Ko-fi</a></li>
+        </ul>
       </div>
     </div>
-    <a class="pie-arriba" href="#inicio">Volver arriba ↑</a>
+
+    <div class="pie-legal">
+      <p>© 2026 Pacezolla · Hecho con 💜 entre patitas y videojuegos.</p>
+    </div>
   </footer>
+
+  <button class="subir" id="subir" type="button" aria-label="Volver arriba" title="Volver arriba" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5"></path>
+      <path d="m5 12 7-7 7 7"></path>
+    </svg>
+  </button>
 
   <script src="datos-juegos.js"></script>
   <script src="catalogo.js"></script>
