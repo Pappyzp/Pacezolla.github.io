@@ -242,6 +242,21 @@ function crearEventosHTML(eventos) {
     .join("");
 }
 
+// Devuelve los directos de una fecha concreta: el horario semanal (salvo
+// que ese día esté marcado en sinDirecto) más los directos puntuales.
+function eventosDeFecha(clave, fecha) {
+  const dia = fecha || fechaDeClave(clave);
+  const eventosSemanales = DIAS_SIN_DIRECTO.has(clave)
+    ? []
+    : HORARIO[CLAVES_DIAS[dia.getDay()]] || [];
+  return combinarEventos(eventosSemanales, DIRECTOS_PUNTUALES[clave] || []);
+}
+
+function fechaDeClave(clave) {
+  const [anio, mes, dia] = clave.split("-").map(Number);
+  return new Date(anio, mes - 1, dia, 12);
+}
+
 // Dibuja la semana elegida dentro del calendario.
 function pintarCalendario() {
   const hoy = new Date();
@@ -252,10 +267,7 @@ function pintarCalendario() {
     const fecha = sumarDias(inicio, indice);
     const esHoy = mismoDia(fecha, hoy);
     const clave = claveDeFechaLocal(fecha);
-    const eventosSemanales = DIAS_SIN_DIRECTO.has(clave)
-      ? []
-      : HORARIO[CLAVES_DIAS[fecha.getDay()]] || [];
-    const eventos = combinarEventos(eventosSemanales, DIRECTOS_PUNTUALES[clave] || []);
+    const eventos = eventosDeFecha(clave, fecha);
 
     return `
       <article class="dia${esHoy ? " dia-hoy" : ""}">
@@ -304,3 +316,331 @@ botonSemanaSiguiente.addEventListener("click", () => {
 });
 
 pintarCalendario();
+
+/* ============================================================
+   VISTAS DE DIRECTOS: AGENDA, SEMANA Y MES
+   Las tres vistas salen de los mismos datos de directos.js.
+   ============================================================ */
+
+const TIPOS_DIRECTO = {
+  directo: { etiqueta: "Directo", icono: "🎮" },
+  especial: { etiqueta: "Especial", icono: "✨" },
+  colaboracion: { etiqueta: "Colaboración", icono: "🤝" },
+  dibujando: { etiqueta: "Dibujando", icono: "🖌️" },
+};
+
+// Reconoce el tipo de directo por las palabras del título.
+function tipoDeDirecto(titulo) {
+  const texto = normalizarTexto(titulo);
+
+  if (/(colab|collab|invitad|invitada)/.test(texto)) return "colaboracion";
+  if (/(dibujando|modelado|3D)/.test(texto)) return "dibujando";
+  if (/(especial|halloween|nochebuena|navidad|aniversario|extensible|evento)/.test(texto)) {
+    return "especial";
+  }
+  return "directo";
+}
+
+function capitalizar(texto) {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function fechaLarga(fecha, opciones) {
+  return capitalizar(fecha.toLocaleDateString("es-ES", opciones));
+}
+
+/* ---------- Agenda ---------- */
+
+const LIMITE_DIRECTOS_ANTERIORES = 5;
+const listaAgenda = document.querySelector("#agenda-lista");
+
+function tarjetaAgenda(clave, evento) {
+  const fecha = fechaDeClave(clave);
+  const tipo = tipoDeDirecto(evento.titulo);
+  const datos = TIPOS_DIRECTO[tipo];
+  const diaSemana = fecha
+    .toLocaleDateString("es-ES", { weekday: "short" })
+    .replace(".", "")
+    .toUpperCase();
+  const mes = fecha
+    .toLocaleDateString("es-ES", { month: "short" })
+    .replace(".", "")
+    .toUpperCase();
+
+  return `
+    <article class="agenda-tarjeta agenda-tarjeta--${tipo}">
+      <div class="agenda-fecha">
+        <span class="agenda-dia-semana">${escaparHTML(diaSemana)}</span>
+        <strong class="agenda-dia">${fecha.getDate()}</strong>
+        <span class="agenda-mes">${escaparHTML(mes)}</span>
+      </div>
+      <div class="agenda-portada" aria-hidden="true"><span>${datos.icono}</span></div>
+      <div class="agenda-info">
+        <h3>${escaparHTML(evento.titulo)}</h3>
+        <p class="agenda-meta"><span class="agenda-hora">${escaparHTML(evento.hora)}</span> h · Hora de España</p>
+      </div>
+      <span class="agenda-estado">${datos.etiqueta}</span>
+    </article>`;
+}
+
+// Reúne los directos puntuales (todos) y los semanales desde cuatro
+// semanas atrás hasta ocho semanas adelante, sin repetir fechas.
+function recolectarEventosAgenda(hoy) {
+  const porFecha = new Map();
+
+  Object.keys(DIRECTOS_PUNTUALES).forEach((clave) => {
+    porFecha.set(clave, eventosDeFecha(clave));
+  });
+
+  const inicioRango = sumarDias(inicioDeLaSemana(hoy), -28);
+  for (let i = 0; i <= 90; i += 1) {
+    const fecha = sumarDias(inicioRango, i);
+    const clave = claveDeFechaLocal(fecha);
+    if (porFecha.has(clave) || DIAS_SIN_DIRECTO.has(clave)) continue;
+
+    const semanales = HORARIO[CLAVES_DIAS[fecha.getDay()]] || [];
+    if (semanales.length) porFecha.set(clave, semanales);
+  }
+
+  return [...porFecha.entries()]
+    .filter(([, eventos]) => eventos.length > 0)
+    .map(([clave, eventos]) => ({ clave, eventos }))
+    .sort((a, b) => a.clave.localeCompare(b.clave));
+}
+
+function renderAgenda() {
+  if (!listaAgenda) return;
+
+  const hoy = new Date();
+  const hoyClave = claveDeFechaLocal(hoy);
+  const entradas = recolectarEventosAgenda(hoy);
+  const proximos = entradas.filter((entrada) => entrada.clave >= hoyClave);
+  // Solo se muestran los 5 directos anteriores más recientes (de más nuevo a más viejo).
+  const anteriores = entradas
+    .filter((entrada) => entrada.clave < hoyClave)
+    .reverse()
+    .flatMap((entrada) => entrada.eventos.map((evento) => ({ clave: entrada.clave, evento })))
+    .slice(0, LIMITE_DIRECTOS_ANTERIORES);
+
+  let html = "";
+
+  if (proximos.length) {
+    html += '<p class="agenda-grupo">✦ Próximos directos</p>';
+    proximos.forEach((entrada) => {
+      entrada.eventos.forEach((evento) => {
+        html += tarjetaAgenda(entrada.clave, evento);
+      });
+    });
+  } else {
+    html += `
+      <div class="agenda-vacio">
+        <span class="agenda-vacio-icono" aria-hidden="true">🌙</span>
+        <p class="agenda-vacio-titulo">Por ahora no hay directos anunciados</p>
+        <p>Cuando se confirme el próximo, lo vas a ver acá arriba.</p>
+      </div>`;
+  }
+
+  if (anteriores.length) {
+    html += '<p class="agenda-grupo">✦ Directos anteriores</p>';
+    anteriores.forEach(({ clave, evento }) => {
+      html += tarjetaAgenda(clave, evento);
+    });
+  }
+
+  listaAgenda.innerHTML = html;
+}
+
+/* ---------- Mes ---------- */
+
+const DIAS_SEMANA_CORTOS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const rejillaMes = document.querySelector("#mes-dias");
+const etiquetaMes = document.querySelector("#mes-actual");
+const botonMesAnterior = document.querySelector("#mes-anterior");
+const botonMesSiguiente = document.querySelector("#mes-siguiente");
+const detalleMes = document.querySelector("#mes-detalle");
+const TEXTO_DETALLE_MES = "Selecciona un día con actividad para consultar los detalles.";
+
+// Primer día del mes que se está mostrando (siempre a mediodía local).
+const hoyMes = new Date();
+let mesCursor = new Date(hoyMes.getFullYear(), hoyMes.getMonth(), 1, 12);
+let diaSeleccionadoMes = "";
+
+function reiniciarDetalleMes() {
+  if (detalleMes) detalleMes.textContent = TEXTO_DETALLE_MES;
+}
+
+function mostrarDetalleMes(clave) {
+  if (!detalleMes) return;
+
+  const fecha = fechaDeClave(clave);
+  const eventos = eventosDeFecha(clave, fecha);
+  const encabezado = fechaLarga(fecha, { weekday: "long", day: "numeric", month: "long" });
+
+  if (!eventos.length) {
+    detalleMes.innerHTML = `<strong>${escaparHTML(encabezado)}</strong><p>Sin directos programados para este día.</p>`;
+    return;
+  }
+
+  const filas = eventos
+    .map((evento) => {
+      const tipo = tipoDeDirecto(evento.titulo);
+      return `
+        <li class="mes-detalle-evento">
+          <span class="mes-detalle-hora">${escaparHTML(evento.hora)}</span>
+          <span class="mes-detalle-nombre">${escaparHTML(evento.titulo)}</span>
+          <span class="mes-detalle-tipo mes-detalle-tipo--${tipo}">${TIPOS_DIRECTO[tipo].etiqueta}</span>
+        </li>`;
+    })
+    .join("");
+
+  detalleMes.innerHTML = `<strong>${escaparHTML(encabezado)}</strong><ul class="mes-detalle-lista">${filas}</ul>`;
+}
+
+function renderMes() {
+  if (!rejillaMes) return;
+
+  const anio = mesCursor.getFullYear();
+  const mes = mesCursor.getMonth();
+
+  if (etiquetaMes) {
+    etiquetaMes.textContent = fechaLarga(mesCursor, { month: "long", year: "numeric" });
+  }
+
+  const hoy = new Date();
+  const hoyClave = claveDeFechaLocal(hoy);
+  const primerDia = new Date(anio, mes, 1, 12);
+  const desplazamiento = (primerDia.getDay() + 6) % 7;
+  const inicio = sumarDias(primerDia, -desplazamiento);
+
+  let html = DIAS_SEMANA_CORTOS.map(
+    (dia) => `<span class="mes-dia-semana" aria-hidden="true">${dia}</span>`
+  ).join("");
+
+  for (let i = 0; i < 42; i += 1) {
+    const fecha = sumarDias(inicio, i);
+    const clave = claveDeFechaLocal(fecha);
+    const eventos = eventosDeFecha(clave, fecha);
+
+    const clases = ["mes-celda"];
+    if (fecha.getMonth() !== mes) clases.push("fuera");
+    if (eventos.length) clases.push("con-evento");
+    if (clave === hoyClave) clases.push("hoy");
+    if (clave === diaSeleccionadoMes) clases.push("seleccionado");
+
+    const etiquetaFecha = fechaLarga(fecha, { weekday: "long", day: "numeric", month: "long" });
+    const recuento = eventos.length
+      ? `, ${eventos.length} ${eventos.length === 1 ? "directo" : "directos"}`
+      : ", sin directos";
+
+    let contenido = `<span class="mes-numero">${fecha.getDate()}</span>`;
+
+    if (eventos.length) {
+      const puntos = eventos
+        .map((evento) => `<i class="mes-punto mes-punto--${tipoDeDirecto(evento.titulo)}"></i>`)
+        .join("");
+      const nombres = eventos
+        .slice(0, 2)
+        .map((evento) => `<span class="mes-evento-nombre">${escaparHTML(evento.titulo)}</span>`)
+        .join("");
+      const resto =
+        eventos.length > 2 ? `<span class="mes-mas">+${eventos.length - 2} más</span>` : "";
+
+      contenido += `<span class="mes-puntos">${puntos}</span>${nombres}${resto}`;
+    }
+
+    html += `
+      <button class="${clases.join(" ")}" type="button" data-fecha="${clave}" aria-pressed="${
+        clave === diaSeleccionadoMes ? "true" : "false"
+      }"${clave === hoyClave ? ' aria-current="date"' : ""} aria-label="${escaparHTML(
+        etiquetaFecha + recuento
+      )}">${contenido}</button>`;
+  }
+
+  rejillaMes.innerHTML = html;
+}
+
+if (rejillaMes) {
+  rejillaMes.addEventListener("click", (ev) => {
+    const celda = ev.target.closest(".mes-celda");
+    if (!celda) return;
+
+    diaSeleccionadoMes = celda.dataset.fecha;
+    rejillaMes.querySelectorAll(".mes-celda").forEach((boton) => {
+      const activa = boton === celda;
+      boton.classList.toggle("seleccionado", activa);
+      boton.setAttribute("aria-pressed", activa ? "true" : "false");
+    });
+    mostrarDetalleMes(diaSeleccionadoMes);
+  });
+}
+
+if (botonMesAnterior) {
+  botonMesAnterior.addEventListener("click", () => {
+    mesCursor = new Date(mesCursor.getFullYear(), mesCursor.getMonth() - 1, 1, 12);
+    diaSeleccionadoMes = "";
+    renderMes();
+    reiniciarDetalleMes();
+  });
+}
+
+if (botonMesSiguiente) {
+  botonMesSiguiente.addEventListener("click", () => {
+    mesCursor = new Date(mesCursor.getFullYear(), mesCursor.getMonth() + 1, 1, 12);
+    diaSeleccionadoMes = "";
+    renderMes();
+    reiniciarDetalleMes();
+  });
+}
+
+/* ---------- Pestañas Agenda / Semana / Mes ---------- */
+
+const botonesVista = [...document.querySelectorAll("[data-vista]")];
+const panelesVista = {
+  agenda: document.querySelector("#vista-agenda"),
+  semana: document.querySelector("#vista-semana"),
+  mes: document.querySelector("#vista-mes"),
+};
+
+function activarVistaDirectos(vista) {
+  if (!panelesVista[vista]) vista = "agenda";
+
+  botonesVista.forEach((boton) => {
+    const activo = boton.dataset.vista === vista;
+    boton.classList.toggle("activo", activo);
+    boton.setAttribute("aria-selected", activo ? "true" : "false");
+    boton.tabIndex = activo ? 0 : -1;
+  });
+
+  Object.entries(panelesVista).forEach(([nombre, panel]) => {
+    if (panel) panel.hidden = nombre !== vista;
+  });
+
+  if (vista === "semana") {
+    pintarCalendario();
+  } else if (vista === "mes") {
+    renderMes();
+  } else {
+    renderAgenda();
+  }
+}
+
+botonesVista.forEach((boton, indice) => {
+  boton.addEventListener("click", () => activarVistaDirectos(boton.dataset.vista));
+
+  boton.addEventListener("keydown", (ev) => {
+    let destino = null;
+
+    if (ev.key === "ArrowRight") destino = (indice + 1) % botonesVista.length;
+    else if (ev.key === "ArrowLeft") destino = (indice - 1 + botonesVista.length) % botonesVista.length;
+    else if (ev.key === "Home") destino = 0;
+    else if (ev.key === "End") destino = botonesVista.length - 1;
+
+    if (destino === null) return;
+
+    ev.preventDefault();
+    activarVistaDirectos(botonesVista[destino].dataset.vista);
+    botonesVista[destino].focus();
+  });
+});
+
+activarVistaDirectos("agenda");

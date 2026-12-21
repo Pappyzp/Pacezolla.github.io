@@ -865,12 +865,12 @@ main:focus {
   --sombra: #ffc0dc;
 }
 
-#calendario {
-  --acento: #2b7fe0;
-  --acento-2: #86c6ff;
-  --acento-suave: #bfe3ff;
-  --tinte: #e2f3ff;
-  --sombra: #b3dbff;
+#directos {
+  --acento: #6a56d8;
+  --acento-2: #b193ff;
+  --acento-suave: #d9cdff;
+  --tinte: #f0e9ff;
+  --sombra: #cbb9ff;
 }
 
 #juegos {
@@ -1880,7 +1880,7 @@ main:focus {
 }
 
 .boton-icono:hover:not(:disabled) {
-  background: #2f8fe8;
+  background: var(--acento);
   color: var(--blanco);
   transform: translate(-2px, -2px);
   box-shadow: 5px 5px 0 var(--tinta);
@@ -1947,7 +1947,7 @@ main:focus {
   border: 2.5px solid var(--tinta);
   border-radius: 20px;
   background: var(--blanco);
-  box-shadow: 4px 4px 0 #d6eaff;
+  box-shadow: 4px 4px 0 var(--sombra);
 }
 
 .dia-cabecera {
@@ -2063,6 +2063,899 @@ main:focus {
   font-weight: 600;
 }
 
+/* ---------- Tarjeta "Nos vemos en vivo" ---------- */
+
+.directos-vivo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 34px);
+  margin-bottom: 22px;
+  padding: clamp(22px, 3.2vw, 32px);
+  overflow: hidden;
+  border: 3px solid var(--tinta);
+  border-radius: 28px;
+  background-color: #5b3fa6;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.14) 1.7px, transparent 2.2px),
+    radial-gradient(circle at 88% 8%, rgba(255, 210, 240, 0.42) 0%, transparent 46%),
+    linear-gradient(125deg, #4b338a 0%, #6e50c2 52%, #a678e8 100%);
+  background-size: 20px 20px, auto, auto;
+  box-shadow: 7px 7px 0 #ffb8dc;
+}
+
+.directos-vivo-texto,
+.directos-vivo-preview {
+  position: relative;
+  z-index: 1;
+}
+
+.directos-vivo .etiqueta {
+  margin-bottom: 12px;
+  border-color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff7d6;
+  letter-spacing: 0.09em;
+  box-shadow: none;
+}
+
+.directos-vivo h3 {
+  margin-bottom: 10px;
+  color: #ffffff;
+  font-size: clamp(1.72rem, 3.4vw, 2.35rem);
+  line-height: 1.08;
+  text-shadow: 2px 2px 0 rgba(35, 18, 64, 0.35);
+}
+
+.directos-vivo h3 span {
+  color: var(--limon);
+}
+
+.directos-vivo-texto > p {
+  max-width: 46ch;
+  color: #eee4ff;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.directos-vivo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.directos-vivo .boton {
+  padding: 10px 18px;
+  font-size: 0.84rem;
+}
+
+.directos-vivo .boton--fantasma {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  box-shadow: 4px 4px 0 rgba(28, 14, 54, 0.5);
+}
+
+.directos-vivo .boton--fantasma:hover {
+  border-color: var(--tinta);
+  background: #ffffff;
+  color: var(--tinta);
+}
+
+.directos-vivo-texto > .directos-vivo-nota {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  color: #e3d5ff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.directos-pulso {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff8fbe;
+  box-shadow: 0 0 0 0 rgba(255, 143, 190, 0.65);
+  animation: directos-pulso 1.9s ease-out infinite;
+}
+
+@keyframes directos-pulso {
+  70% {
+    box-shadow: 0 0 0 9px rgba(255, 143, 190, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 143, 190, 0);
+  }
+}
+
+.directos-vivo-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 228px;
+  padding: 20px 20px 30px;
+  overflow: hidden;
+  border: 2.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(190, 160, 255, 0.5), rgba(255, 160, 215, 0.26) 55%, rgba(70, 45, 130, 0.4));
+  text-decoration: none;
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.08), 5px 5px 0 rgba(30, 15, 58, 0.42);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.directos-vivo-preview::before,
+.directos-vivo-preview::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.directos-vivo-preview::before {
+  transform: translate(-50%, -50%) scaleX(1.35) rotate(28deg);
+}
+
+.directos-vivo-preview::after {
+  transform: translate(-50%, -50%) scaleX(0.78) rotate(-34deg);
+}
+
+.directos-vivo-preview-enlace {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 20px 30px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.directos-vivo-preview:not(.esta-en-vivo):hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.08), 7px 9px 0 rgba(30, 15, 58, 0.42);
+}
+
+.directos-vivo-pantalla {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(82%, 290px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 5px solid #efe4ff;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #37285c, #1e1633);
+  box-shadow: 0 12px 0 rgba(20, 10, 40, 0.35);
+}
+
+.directos-vivo-pantalla::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, rgba(178, 140, 255, 0.5), transparent 58%);
+}
+
+.directos-vivo-play {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding-left: 4px;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+  background: #f6edff;
+  color: #5f46b8;
+  font-size: 1.05rem;
+  line-height: 1;
+  box-shadow: 3px 3px 0 rgba(20, 10, 40, 0.55);
+  transition: transform 0.2s ease;
+}
+
+.directos-vivo-preview:not(.esta-en-vivo):hover .directos-vivo-play {
+  transform: scale(1.08);
+}
+
+/* Vista previa cuando el canal está en directo: reproductor real de Twitch. */
+.directos-vivo-preview.esta-en-vivo {
+  display: block;
+  min-height: 0;
+  padding: 10px 10px 11px;
+  border-color: rgba(255, 255, 255, 0.82);
+  background: linear-gradient(150deg, rgba(255, 138, 196, 0.4), rgba(120, 82, 214, 0.56) 55%, rgba(40, 22, 82, 0.74));
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.08), 6px 6px 0 rgba(30, 15, 58, 0.42), 0 0 0 3px rgba(255, 106, 174, 0.28);
+}
+
+.directos-vivo-preview.esta-en-vivo::before,
+.directos-vivo-preview.esta-en-vivo::after {
+  display: none;
+}
+
+.directos-vivo-embed {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.directos-vivo-embed-barra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 1px 2px 0;
+}
+
+.directos-vivo-envivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 3px 9px 3px 7px;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: #ff4f9a;
+  color: #ffffff;
+  font-family: var(--fuente-ui);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 rgba(20, 10, 40, 0.55);
+}
+
+.directos-vivo-punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.85);
+  animation: directos-pulso 1.9s ease-out infinite;
+}
+
+.directos-vivo-titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #ffffff;
+  font-family: var(--fuente-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 rgba(35, 18, 64, 0.35);
+}
+
+.directos-vivo-abrir {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 3px;
+  padding: 3px 9px;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font-family: var(--fuente-ui);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--tinta);
+  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.directos-vivo-abrir:hover {
+  background: var(--fresa);
+  color: #ffffff;
+  transform: translate(-1px, -1px);
+}
+
+.directos-vivo-abrir:focus-visible {
+  outline: 3px solid var(--limon);
+  outline-offset: 2px;
+}
+
+.directos-vivo-marco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 3px solid #efe4ff;
+  border-radius: 15px;
+  background: #1e1633;
+  box-shadow: 0 7px 0 rgba(20, 10, 40, 0.35);
+}
+
+.directos-vivo-iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.directos-vivo-canal {
+  position: absolute;
+  z-index: 1;
+  bottom: 7px;
+  left: 10px;
+  color: #d9c8ff;
+  font-family: var(--fuente-ui);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.directos-vivo-caption {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 2;
+  padding: 5px 11px;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font-family: var(--fuente-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--tinta);
+  transform: rotate(-2deg);
+}
+
+/* ---------- Panel del calendario de directos ---------- */
+
+.directos-calendario {
+  position: relative;
+  padding: clamp(14px, 2.4vw, 24px);
+  border: 2.5px solid var(--tinta);
+  border-radius: 26px;
+  background-color: #f8f3ff;
+  background-image:
+    radial-gradient(rgba(106, 86, 216, 0.1) 1.6px, transparent 2.1px),
+    linear-gradient(180deg, #fbf7ff 0%, #f3f9ff 100%);
+  background-size: 22px 22px, auto;
+}
+
+.calendario-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.vistas {
+  display: inline-flex;
+  gap: 5px;
+  padding: 5px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--blanco);
+  box-shadow: 3px 3px 0 var(--sombra);
+}
+
+.vista-boton {
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta-tenue);
+  font-family: var(--fuente-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.vista-boton:hover {
+  background: var(--lila-claro);
+  color: var(--tinta);
+}
+
+.vista-boton.activo {
+  border-color: var(--tinta);
+  background: linear-gradient(120deg, #e4d4ff 0%, #ffc9e4 100%);
+  color: var(--tinta);
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.calendario-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--limon-claro);
+  color: var(--tinta);
+  font-family: var(--fuente-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.vista-panel:not([hidden]) {
+  animation: vista-entrar 0.24s ease both;
+}
+
+@keyframes vista-entrar {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#vista-semana > .semana-controles,
+#vista-mes > .semana-controles {
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+/* ---------- Vista Agenda ---------- */
+
+.agenda-lista {
+  display: grid;
+  gap: 12px;
+}
+
+.agenda-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 2px 0;
+  color: var(--tinta);
+  font-family: var(--fuente-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.agenda-tarjeta {
+  --tono: #6a56d8;
+  --tono-suave: #ece4ff;
+  --tono-sombra: #c9b8ff;
+  position: relative;
+  display: grid;
+  grid-template-columns: 74px 104px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 22px;
+  background: var(--blanco);
+  box-shadow: 4px 4px 0 var(--tono-sombra);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.agenda-tarjeta:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--tono-sombra);
+}
+
+.agenda-tarjeta--especial {
+  --tono: #d6337c;
+  --tono-suave: #ffe1ef;
+  --tono-sombra: #ffb3d6;
+}
+
+.agenda-tarjeta--dibujando {
+  --tono: #3343d6;
+  --tono-suave: #e1e3ff;
+  --tono-sombra: #b3b4ff;
+}
+
+.agenda-tarjeta--colaboracion {
+  --tono: #1b8574;
+  --tono-suave: #d9f7ef;
+  --tono-sombra: #a3e8da;
+}
+
+.agenda-fecha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 2px;
+  border-right: 2px dashed var(--borde-suave);
+  line-height: 1.1;
+}
+
+.agenda-dia-semana,
+.agenda-mes {
+  font-family: var(--fuente-ui);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.agenda-dia-semana {
+  color: var(--tono);
+}
+
+.agenda-dia {
+  color: var(--tinta);
+  font-family: var(--fuente-titulo);
+  font-size: 1.68rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.agenda-mes {
+  color: var(--tinta-tenue);
+}
+
+.agenda-portada {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 78px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 16px;
+  background-color: var(--tono-suave);
+  background-image:
+    radial-gradient(rgba(67, 48, 90, 0.12) 1.4px, transparent 1.9px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, var(--tono-suave) 45%, #fff6fb 100%);
+  background-size: 12px 12px, auto;
+  font-size: 1.4rem;
+  line-height: 1;
+  box-shadow: 2px 2px 0 rgba(67, 48, 90, 0.22);
+}
+
+.agenda-info {
+  min-width: 0;
+}
+
+.agenda-info h3 {
+  margin-bottom: 4px;
+  color: var(--tinta);
+  font-size: 1.02rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.agenda-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--tinta-suave);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.agenda-hora {
+  display: inline-block;
+  padding: 1px 9px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--tono-suave);
+  color: var(--tinta);
+  font-family: var(--fuente-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.agenda-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--tono-suave);
+  color: var(--tinta);
+  font-family: var(--fuente-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.agenda-estado::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--tono);
+}
+
+.agenda-vacio {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 22px 18px;
+  border: 2.5px dashed var(--acento-2);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.agenda-vacio-icono {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.agenda-vacio .agenda-vacio-titulo {
+  color: var(--tinta);
+  font-family: var(--fuente-titulo);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.agenda-vacio p:last-child {
+  max-width: 42ch;
+  font-size: 0.84rem;
+}
+
+/* ---------- Vista Mes ---------- */
+
+.mes-etiqueta {
+  min-width: 200px;
+}
+
+.mes-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.mes-dia-semana {
+  padding: 4px 2px;
+  color: var(--tinta-tenue);
+  font-family: var(--fuente-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.mes-celda {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 106px;
+  padding: 8px;
+  border: 2px solid var(--borde-suave);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.mes-celda:hover {
+  border-color: var(--tinta);
+  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 2px 3px 0 var(--sombra);
+}
+
+.mes-celda.fuera {
+  opacity: 0.38;
+}
+
+.mes-celda.con-evento {
+  border-color: var(--acento-2);
+  background: linear-gradient(180deg, #ffffff 0%, var(--tinte) 100%);
+}
+
+.mes-celda.hoy {
+  border-color: var(--fresa);
+}
+
+.mes-celda.seleccionado {
+  border-color: var(--tinta);
+  background: #ffffff;
+  box-shadow: 3px 3px 0 var(--fresa);
+  transform: translateY(-2px);
+}
+
+.mes-numero {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-family: var(--fuente-titulo);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mes-celda.hoy .mes-numero {
+  border: 2px solid var(--tinta);
+  background: var(--fresa);
+  color: #ffffff;
+  box-shadow: 1.5px 1.5px 0 var(--tinta);
+}
+
+.mes-puntos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.mes-punto {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 50%;
+  background: #7a5be0;
+}
+
+.mes-punto--especial {
+  background: #ff6aae;
+}
+
+.mes-punto--colaboracion {
+  background: #45c9b1;
+}
+
+.mes-evento-nombre {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--tinta-suave);
+  font-size: 0.63rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+}
+
+.mes-mas {
+  color: var(--acento);
+  font-family: var(--fuente-ui);
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.mes-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+  color: var(--tinta-suave);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leyenda-punto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 50%;
+  background: #7a5be0;
+}
+
+.leyenda-punto--especial {
+  background: #ff6aae;
+}
+
+.leyenda-punto--colaboracion {
+  background: #45c9b1;
+}
+
+.mes-detalle {
+  min-height: 76px;
+  margin-top: 12px;
+  padding: 13px 16px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 18px;
+  background: var(--blanco);
+  color: var(--tinta-suave);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  box-shadow: 3px 3px 0 var(--sombra);
+}
+
+.mes-detalle strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--tinta);
+  font-family: var(--fuente-titulo);
+  font-size: 0.94rem;
+}
+
+.mes-detalle-lista {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.mes-detalle-evento {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.mes-detalle-hora {
+  padding: 1px 8px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--tinte);
+  color: var(--tinta);
+  font-family: var(--fuente-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.mes-detalle-nombre {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.mes-detalle-tipo {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #ece4ff;
+  color: #4d3a9c;
+  font-family: var(--fuente-ui);
+  font-size: 0.64rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mes-detalle-tipo--especial {
+  background: #ffe1ef;
+  color: #a51f5e;
+}
+
+.mes-detalle-tipo--colaboracion {
+  background: #d9f7ef;
+  color: #14695b;
+}
+
 /* ============================================================
    9. PIE DE PÁGINA
    Tarjeta pastel con lunares blancos, texto ciruela y enlaces
@@ -2109,7 +3002,7 @@ main:focus {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.7fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.62fr) minmax(0, 0.88fr);
   gap: clamp(22px, 4vw, 48px);
 }
 
@@ -2220,6 +3113,128 @@ main:focus {
   color: var(--fresa-oscura);
   box-shadow: 2px 2px 0 var(--tinta);
   transform: translate(-1px, -1px);
+}
+
+/* Redes del pie: chips con el logo de cada plataforma. */
+.pie-col .pie-redes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 7px;
+}
+
+.pie-col .pie-redes li {
+  min-width: 0;
+}
+
+.pie-col .pie-redes li:last-child {
+  grid-column: 1 / -1;
+}
+
+.pie-red {
+  --icono: #ffffff;
+  --marca-fondo: var(--marca, #7c5cff);
+}
+
+.pie-col .pie-redes a.pie-red {
+  width: 100%;
+  margin-left: 0;
+  padding: 4px 7px 4px 4px;
+  gap: 6px;
+  border: 2px solid var(--tinta);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--tinta);
+  font-size: 0.72rem;
+  line-height: 1.15;
+  box-shadow: 2px 2px 0 rgba(67, 48, 90, 0.38);
+}
+
+.pie-col .pie-redes a.pie-red:hover {
+  background: #ffffff;
+  color: var(--tinta);
+  box-shadow: 3px 3px 0 var(--tinta);
+  transform: translate(-1px, -1px);
+}
+
+.pie-red--twitch {
+  --marca: #9146ff;
+}
+
+.pie-red--youtube {
+  --marca: #ff2d2d;
+}
+
+.pie-red--kick {
+  --marca: #53fc19;
+  --icono: #17240c;
+}
+
+.pie-red--discord {
+  --marca: #5865f2;
+}
+
+.pie-red--tiktok {
+  --marca: #17131f;
+}
+
+.pie-red--instagram {
+  --marca: #e1306c;
+  --marca-fondo: linear-gradient(45deg, #f9ce34 0%, #ee2a7b 55%, #6228d7 100%);
+}
+
+.pie-red--x {
+  --marca: #17131f;
+}
+
+.pie-red--vgen {
+  --marca: #ffffff;
+}
+
+.pie-red--kofi {
+  --marca: #ff6433;
+}
+
+.pie-red-icono {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 25px;
+  height: 25px;
+  border: 1.8px solid var(--tinta);
+  border-radius: 8px;
+  background: var(--marca-fondo);
+  color: var(--icono);
+  box-shadow: 1px 1px 0 var(--tinta);
+  transition: transform 0.18s ease;
+}
+
+.pie-red-icono svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.pie-red-icono img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 1.5px;
+  border-radius: 6px;
+  background: #ffffff;
+  object-fit: contain;
+}
+
+.pie-col .pie-redes a.pie-red:hover .pie-red-icono {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.pie-red-nombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pie-legal {
@@ -2432,6 +3447,14 @@ main:focus {
   .seccion-cabecera {
     align-items: flex-start;
   }
+
+  .directos-vivo {
+    grid-template-columns: 1fr;
+  }
+
+  .directos-vivo-preview {
+    min-height: 208px;
+  }
 }
 
 /* Menú hamburguesa desplegable en móvil y tableta pequeña. */
@@ -2641,6 +3664,7 @@ main:focus {
 
   #historia .seccion-cabecera > div:first-child,
   #apoyo .seccion-cabecera > div:first-child,
+  #directos .seccion-cabecera > div:first-child,
   #juegos .seccion-cabecera > div:first-child {
     padding-right: 46px;
   }
@@ -2749,6 +3773,165 @@ main:focus {
     display: block;
   }
 
+  .directos-vivo {
+    margin-bottom: 18px;
+    padding: 22px 18px;
+    border-radius: 24px;
+    box-shadow: 5px 5px 0 #ffb8dc;
+  }
+
+  .directos-vivo .etiqueta {
+    font-size: 0.6rem;
+    letter-spacing: 0.07em;
+  }
+
+  .directos-vivo-texto > p {
+    font-size: 0.88rem;
+  }
+
+  .directos-vivo-preview {
+    min-height: 190px;
+    padding: 16px 14px 28px;
+    border-radius: 20px;
+  }
+
+  .directos-vivo-preview-enlace {
+    padding: 16px 14px 28px;
+  }
+
+  .directos-vivo-caption {
+    right: 10px;
+    bottom: 10px;
+    font-size: 0.6rem;
+  }
+
+  .directos-vivo-preview.esta-en-vivo {
+    padding: 8px 8px 9px;
+  }
+
+  .directos-calendario {
+    padding: 12px 10px 14px;
+    border-radius: 22px;
+  }
+
+  .calendario-barra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .vistas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    box-shadow: 2px 2px 0 var(--sombra);
+  }
+
+  .vista-boton {
+    padding: 8px 4px;
+    font-size: 0.73rem;
+  }
+
+  .calendario-pill {
+    align-self: center;
+    font-size: 0.68rem;
+  }
+
+  #vista-semana > .semana-controles,
+  #vista-mes > .semana-controles {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .agenda-tarjeta {
+    grid-template-columns: 58px 74px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .agenda-tarjeta:hover {
+    transform: none;
+    box-shadow: 4px 4px 0 var(--tono-sombra);
+  }
+
+  .agenda-fecha {
+    grid-row: 1 / span 2;
+  }
+
+  .agenda-portada {
+    height: 64px;
+    border-radius: 13px;
+    font-size: 1.2rem;
+  }
+
+  .agenda-info h3 {
+    font-size: 0.94rem;
+  }
+
+  .agenda-estado {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .mes-grid {
+    gap: 4px;
+  }
+
+  .mes-dia-semana {
+    padding: 2px 0;
+    font-size: 0.58rem;
+    letter-spacing: 0.02em;
+  }
+
+  .mes-celda {
+    align-items: center;
+    gap: 3px;
+    min-height: 70px;
+    padding: 4px 2px;
+    border-radius: 11px;
+  }
+
+  .mes-numero {
+    min-width: 22px;
+    height: 22px;
+    font-size: 0.8rem;
+  }
+
+  .mes-evento-nombre,
+  .mes-mas {
+    display: none;
+  }
+
+  .mes-puntos {
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .mes-punto {
+    width: 7px;
+    height: 7px;
+    border-width: 1px;
+  }
+
+  .leyenda-punto {
+    width: 9px;
+    height: 9px;
+  }
+
+  .mes-leyenda {
+    gap: 5px 12px;
+    font-size: 0.7rem;
+  }
+
+  .mes-detalle {
+    min-height: 78px;
+    padding: 11px 12px;
+    font-size: 0.8rem;
+  }
+
   .pie {
     width: calc(100% - 24px);
     margin-bottom: 36px;
@@ -2782,6 +3965,21 @@ main:focus {
     margin-left: -8px;
     padding: 3px 8px;
     font-size: 0.84rem;
+  }
+
+  .pie-col .pie-redes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pie-col .pie-redes li:last-child {
+    grid-column: auto;
+  }
+
+  .pie-col .pie-redes a.pie-red {
+    margin-left: 0;
+    padding: 5px 8px 5px 5px;
+    font-size: 0.76rem;
   }
 
   .catalogo-cuenta {
@@ -2824,6 +4022,90 @@ main:focus {
 
   .destacado-resena {
     font-size: 0.92rem;
+  }
+
+  .directos-vivo-acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .directos-vivo-acciones .boton {
+    justify-content: center;
+  }
+
+  .directos-vivo-preview {
+    padding: 16px 12px 14px;
+  }
+
+  .directos-vivo-preview-enlace {
+    gap: 12px;
+    padding: 16px 12px 14px;
+  }
+
+  .directos-vivo-caption {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    transform: none;
+  }
+
+  .directos-vivo-preview.esta-en-vivo {
+    padding: 7px 7px 8px;
+  }
+
+  .directos-vivo-embed-barra {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .directos-vivo-titulo {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .directos-vivo-abrir {
+    margin-left: auto;
+  }
+
+  .agenda-tarjeta {
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+
+  .agenda-portada {
+    display: none;
+  }
+
+  .agenda-estado {
+    grid-column: 2;
+  }
+
+  .pie-col .pie-redes {
+    gap: 6px;
+  }
+
+  .pie-col .pie-redes a.pie-red {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 7px 3px 6px;
+    border-radius: 12px;
+    font-size: 0.66rem;
+    text-align: center;
+  }
+
+  .pie-red-icono {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+
+  .pie-red-icono svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .pie-red-nombre {
+    max-width: 100%;
   }
 }
 
@@ -2871,6 +4153,44 @@ main:focus {
   .pie-logo {
     width: 72px;
   }
+
+  .vistas {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .vista-boton {
+    padding: 7px 2px;
+    font-size: 0.68rem;
+  }
+
+  .directos-calendario {
+    padding: 10px 8px 12px;
+  }
+
+  .mes-celda {
+    min-height: 64px;
+  }
+
+  .mes-numero {
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.74rem;
+  }
+
+  .mes-celda.hoy .mes-numero {
+    border-width: 1.5px;
+  }
+
+  .agenda-tarjeta {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .agenda-dia {
+    font-size: 1.45rem;
+  }
 }
 
 /* ============================================================
@@ -2889,7 +4209,10 @@ main:focus {
   .subir,
   .destello,
   .burbuja,
-  .avatar-anillo::after {
+  .avatar-anillo::after,
+  .directos-pulso,
+  .directos-vivo-punto,
+  .vista-panel:not([hidden]) {
     animation: none;
   }
 
@@ -2918,7 +4241,11 @@ main:focus {
   .inicio,
   .pie,
   .apoyo,
-  .contacto {
+  .contacto,
+  .directos-vivo,
+  .directos-calendario,
+  .agenda-tarjeta,
+  .mes-detalle {
     box-shadow: none;
   }
 }

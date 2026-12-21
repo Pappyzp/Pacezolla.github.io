@@ -23,14 +23,20 @@ const TITULOS = {
   inicio: TITULO_BASE,
   historia: "Historia · Pacezolla",
   apoyo: "Apoyo · Pacezolla",
-  calendario: "Calendario · Pacezolla",
+  directos: "Directos · Pacezolla",
   juegos: "Juegos · Pacezolla",
+};
+
+// Enlaces antiguos que conservan su destino.
+const ALIAS_PAGINAS = {
+  calendario: "directos",
 };
 
 // Convierte cualquier hash en una página válida (o "inicio").
 function normalizarId(valor) {
   const id = String(valor || "").replace(/^#/, "");
-  return idsPaginas.includes(id) ? id : "inicio";
+  const destino = ALIAS_PAGINAS[id] || id;
+  return idsPaginas.includes(destino) ? destino : "inicio";
 }
 
 /* ---------- Menú hamburguesa (móvil) ---------- */
@@ -146,6 +152,9 @@ function mostrarPagina(id, { desplazar = true, actualizarHash = true, animar = t
   centrarEnlaceMenu(id);
   cerrarMenu();
 
+  // Avisa a otros scripts (por ejemplo, el reproductor en directo).
+  document.dispatchEvent(new CustomEvent("pagina:cambio", { detail: { id } }));
+
   // El carrusel de juegos se mide cuando su página ya es visible.
   if (id === "juegos") {
     window.setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
@@ -157,7 +166,8 @@ document.addEventListener("click", (evento) => {
   const enlace = evento.target.closest('a[href^="#"]');
   if (!enlace) return;
 
-  const id = enlace.getAttribute("href").slice(1);
+  const bruto = enlace.getAttribute("href").slice(1);
+  const id = ALIAS_PAGINAS[bruto] || bruto;
   if (!idsPaginas.includes(id)) return; // el enlace "Saltar al contenido" sigue su curso
 
   evento.preventDefault();

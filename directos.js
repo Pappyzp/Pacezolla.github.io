@@ -37,8 +37,26 @@
       Es el texto que aparece debajo del calendario.
       Déjalo como "" si no quieres que se muestre.
 
-   La página muestra la semana actual y las semanas anteriores.
-   Un directo de una semana futura aparecerá cuando llegue esa semana.
+   La sección Directos tiene tres vistas: Agenda, Semana y Mes.
+   - Agenda: muestra los próximos directos y, debajo, los 5
+     directos anteriores más recientes.
+   - Semana: muestra la semana actual y permite retroceder a las
+     anteriores. Un directo de una semana futura aparecerá cuando
+     llegue esa semana.
+   - Mes: calendario mensual; los directos semanales se repiten en
+     cada semana y los puntuales caen solo en su fecha.
+   El tipo (Directo, Especial o Colaboración) se deduce del título:
+   las palabras "especial", "halloween", "nochebuena", "navidad",
+   "aniversario", "extensible" o "evento" lo marcan como Especial;
+   "colab", "collab", "invitad" o "invitada", como Colaboración.
+
+   EN DIRECTO
+   Al abrir la sección Directos se comprueba si el canal de Twitch
+   está emitiendo. Si está en directo, la vista previa se convierte
+   en el reproductor real (silenciado; el sonido se activa desde el
+   propio reproductor). Si está apagado o no hay conexión, se queda
+   la vista previa decorativa de siempre. Solo funciona al abrir la
+   web desde un dominio (GitHub Pages o localhost), no con file://.
 
    Si algo está mal escrito, ese directo se ignora y el resto del
    calendario sigue funcionando.
@@ -50,6 +68,13 @@ window.CALENDARIO = {
   ],
 
   directos: [
+    { fecha: "2026-12-30", hora: "18:00", titulo: "Dibujando" },
+    { fecha: "2026-12-29", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Saplin" },
+    { fecha: "2026-12-28", hora: "18:00", titulo: "Directo de The Legend of Zelda Ocarina of Time" },
+    { fecha: "2026-12-27", hora: "18:00", titulo: "Directo de Tomodachi Life" },
+    { fecha: "2026-12-26", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Saplin" },
+    { fecha: "2026-12-25", hora: "18:00", titulo: "EXTENSIBLE DE NAVIDAD" },
+    { fecha: "2026-12-21", hora: "18:00", titulo: "Directo de The Legend of Zelda Ocarina of Time" },
     { fecha: "2026-12-11", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Saplin" },
     { fecha: "2026-12-10", hora: "18:00", titulo: "Directo de Drunken Goddess Reflux" },
     { fecha: "2026-12-01", hora: "17:00", titulo: "EXTENSIBLE DE 1 DÍA" },
@@ -65,5 +90,15 @@ window.CALENDARIO = {
 
   ],
 
-  notaHorario: "México 10:00 · Perú 11:00 · Chile y Argentina 13:00"
+  notaHorario: "México 10:00 · Perú 11:00 · Chile y Argentina 14:00",
+
+  // EN DIRECTO
+  // La vista previa de la sección Directos comprueba si el canal está
+  // emitiendo y, si es así, muestra ahí mismo el reproductor de Twitch.
+  //   canal:  nombre del canal de Twitch (sin la URL).
+  //   activo: null = automático, true = mostrar siempre, false = nunca.
+  enDirecto: {
+    canal: "pacezolla",
+    activo: null
+  }
 };
