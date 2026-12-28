@@ -235,7 +235,7 @@ function crearEventosHTML(eventos) {
       (evento) => `
         <div class="evento">
           <span class="evento-hora">${escaparHTML(evento.hora)}</span>
-          <span class="evento-titulo">${escaparHTML(evento.titulo)}</span>
+          <span class="evento-titulo">${escaparHTML(tituloCorto(evento.titulo))}</span>
         </div>
       `
     )
@@ -323,18 +323,23 @@ pintarCalendario();
    ============================================================ */
 
 const TIPOS_DIRECTO = {
-  directo: { etiqueta: "Directo", icono: "🎮" },
-  especial: { etiqueta: "Especial", icono: "✨" },
-  colaboracion: { etiqueta: "Colaboración", icono: "🤝" },
-  dibujando: { etiqueta: "Dibujando", icono: "🖌️" },
+  directo: { etiqueta: "Directo" },
+  especial: { etiqueta: "Especial" },
+  colaboracion: { etiqueta: "Colaboración" },
+  dibujando: { etiqueta: "Dibujando" },
 };
+
+// En las listas de directos sobra el "Directo de" del principio.
+function tituloCorto(titulo) {
+  return capitalizar(titulo.replace(/^directo de\s+/i, ""));
+}
 
 // Reconoce el tipo de directo por las palabras del título.
 function tipoDeDirecto(titulo) {
   const texto = normalizarTexto(titulo);
 
   if (/(colab|collab|invitad|invitada)/.test(texto)) return "colaboracion";
-  if (/(dibujando|modelado|3D)/.test(texto)) return "dibujando";
+  if (/(dibujando|modelado|3d)/.test(texto)) return "dibujando";
   if (/(especial|halloween|nochebuena|navidad|aniversario|extensible|evento)/.test(texto)) {
     return "especial";
   }
@@ -349,38 +354,137 @@ function fechaLarga(fecha, opciones) {
   return capitalizar(fecha.toLocaleDateString("es-ES", opciones));
 }
 
+/* ---------- Hora de España y hora del visitante ---------- */
+
+const ZONA_CANAL = "Europe/Madrid";
+
+// Fecha y hora de un instante vistas desde España.
+function partesEnEspana(instante) {
+  const partes = {};
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone: ZONA_CANAL,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+    .formatToParts(instante)
+    .forEach(({ type, value }) => {
+      partes[type] = Number(value);
+    });
+  return Date.UTC(partes.year, partes.month - 1, partes.day, partes.hour, partes.minute);
+}
+
+// Convierte "2026-12-28" y "18:00" (hora de España) en un instante real.
+function instanteDeDirecto(clave, hora) {
+  const comoUTC = Date.parse(`${clave}T${hora}:00Z`);
+  return new Date(comoUTC - (partesEnEspana(new Date(comoUTC)) - comoUTC));
+}
+
+// Texto con la hora del visitante; vacío si coincide con la de España.
+function horaLocalTexto(clave, hora) {
+  const instante = instanteDeDirecto(clave, hora);
+  const local = `${String(instante.getHours()).padStart(2, "0")}:${String(instante.getMinutes()).padStart(2, "0")}`;
+  const otroDia = claveDeFechaLocal(instante) !== clave;
+  if (local === hora && !otroDia) return "";
+
+  const dia = otroDia ? ` del ${instante.toLocaleDateString("es-ES", { weekday: "long" })}` : "";
+  return `, ${local}${dia} en tu zona`;
+}
+
+/* ---------- Próximo directo (página de inicio) ---------- */
+
+// Un directo sigue contando como "próximo" hasta 4 horas después de empezar.
+const DURACION_DIRECTO = 4 * 60 * 60 * 1000;
+
+function haTerminado(clave, evento, ahora) {
+  return instanteDeDirecto(clave, evento.hora).getTime() + DURACION_DIRECTO <= ahora.getTime();
+}
+
+// "Faltan 2 días y 3 h", "Faltan 45 min"...
+function cuentaAtras(clave, hora) {
+  const minutos = Math.ceil((instanteDeDirecto(clave, hora).getTime() - Date.now()) / 60000);
+  if (minutos <= 0) return "Ya ha empezado";
+
+  const unidad = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const dias = Math.floor(minutos / 1440);
+  const horas = Math.floor((minutos % 1440) / 60);
+  const resto = minutos % 60;
+  const partes = dias
+    ? [unidad(dias, "día", "días"), horas && `${horas} h`]
+    : [horas && `${horas} h`, resto && `${resto} min`];
+  const solaUna = dias ? dias === 1 && !horas : horas + resto === 1;
+  return `${solaUna ? "Falta" : "Faltan"} ${partes.filter(Boolean).join(" y ")}`;
+}
+
+function renderProximo() {
+  const caja = document.querySelector("#proximo-directo");
+  if (!caja) return;
+
+  const ahora = new Date();
+  const siguiente = recolectarEventosAgenda(ahora)
+    .flatMap(({ clave, eventos }) => eventos.map((evento) => ({ clave, evento })))
+    .find(({ clave, evento }) => !haTerminado(clave, evento, ahora));
+
+  if (!siguiente) {
+    caja.innerHTML = `
+      <p class="proximo-titulo">Aún sin fecha</p>
+      <p class="proximo-cuando">Lo anunciaré en mis redes y en Discord.</p>`;
+    return;
+  }
+
+  const { clave, evento } = siguiente;
+  const hoyEspana = new Date(partesEnEspana(ahora)).toISOString().slice(0, 10);
+  const dias = Math.round((Date.parse(clave) - Date.parse(hoyEspana)) / 86400000);
+  const cuando =
+    dias === 0
+      ? "Hoy"
+      : dias === 1
+        ? "Mañana"
+        : fechaLarga(fechaDeClave(clave), { weekday: "long", day: "numeric", month: "long" });
+
+  caja.innerHTML = `
+    <p class="proximo-titulo">${escaparHTML(tituloCorto(evento.titulo))}</p>
+    <p class="proximo-cuando"><strong>${escaparHTML(cuando)} a las ${escaparHTML(evento.hora)}</strong> en España${horaLocalTexto(clave, evento.hora)}</p>
+    <p class="cuenta-atras">${cuentaAtras(clave, evento.hora)}</p>`;
+}
+
 /* ---------- Agenda ---------- */
 
 const LIMITE_DIRECTOS_ANTERIORES = 5;
 const listaAgenda = document.querySelector("#agenda-lista");
 
-function tarjetaAgenda(clave, evento) {
+function tarjetaAgenda(clave, evento, esSiguiente) {
   const fecha = fechaDeClave(clave);
   const tipo = tipoDeDirecto(evento.titulo);
-  const datos = TIPOS_DIRECTO[tipo];
-  const diaSemana = fecha
-    .toLocaleDateString("es-ES", { weekday: "short" })
-    .replace(".", "")
-    .toUpperCase();
-  const mes = fecha
-    .toLocaleDateString("es-ES", { month: "short" })
-    .replace(".", "")
-    .toUpperCase();
+  const corto = (opciones) => fecha.toLocaleDateString("es-ES", opciones).replace(".", "");
+  // Solo se avisa del tipo cuando el título no lo deja claro por sí mismo.
+  const etiqueta =
+    tipo === "especial" || tipo === "colaboracion"
+      ? `<span class="agenda-estado">${TIPOS_DIRECTO[tipo].etiqueta}</span>`
+      : "";
 
   return `
-    <article class="agenda-tarjeta agenda-tarjeta--${tipo}">
+    <article class="agenda-tarjeta agenda-tarjeta--${tipo}${esSiguiente ? " agenda-tarjeta--siguiente" : ""}">
       <div class="agenda-fecha">
-        <span class="agenda-dia-semana">${escaparHTML(diaSemana)}</span>
+        <span class="agenda-dia-semana">${escaparHTML(corto({ weekday: "short" }))}</span>
         <strong class="agenda-dia">${fecha.getDate()}</strong>
-        <span class="agenda-mes">${escaparHTML(mes)}</span>
+        <span class="agenda-mes">${escaparHTML(corto({ month: "short" }))}</span>
       </div>
-      <div class="agenda-portada" aria-hidden="true"><span>${datos.icono}</span></div>
       <div class="agenda-info">
-        <h3>${escaparHTML(evento.titulo)}</h3>
-        <p class="agenda-meta"><span class="agenda-hora">${escaparHTML(evento.hora)}</span> h · Hora de España</p>
+        <h4>${escaparHTML(tituloCorto(evento.titulo))}</h4>
+        <p class="agenda-meta"><span class="agenda-hora">${escaparHTML(evento.hora)}</span> en España${horaLocalTexto(clave, evento.hora)}</p>
+        ${esSiguiente ? `<p class="cuenta-atras">${cuentaAtras(clave, evento.hora)}</p>` : ""}
       </div>
-      <span class="agenda-estado">${datos.etiqueta}</span>
+      ${etiqueta}
     </article>`;
+}
+
+function filaAnterior(clave, evento) {
+  const fecha = fechaDeClave(clave).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+  return `<li><span class="anterior-fecha">${escaparHTML(fecha)}</span> ${escaparHTML(tituloCorto(evento.titulo))}</li>`;
 }
 
 // Reúne los directos puntuales (todos) y los semanales desde cuatro
@@ -411,40 +515,36 @@ function recolectarEventosAgenda(hoy) {
 function renderAgenda() {
   if (!listaAgenda) return;
 
-  const hoy = new Date();
-  const hoyClave = claveDeFechaLocal(hoy);
-  const entradas = recolectarEventosAgenda(hoy);
-  const proximos = entradas.filter((entrada) => entrada.clave >= hoyClave);
+  const ahora = new Date();
+  const directos = recolectarEventosAgenda(ahora).flatMap(({ clave, eventos }) =>
+    eventos.map((evento) => ({ clave, evento }))
+  );
+  const proximos = directos.filter(({ clave, evento }) => !haTerminado(clave, evento, ahora));
   // Solo se muestran los 5 directos anteriores más recientes (de más nuevo a más viejo).
-  const anteriores = entradas
-    .filter((entrada) => entrada.clave < hoyClave)
+  const anteriores = directos
+    .filter(({ clave, evento }) => haTerminado(clave, evento, ahora))
     .reverse()
-    .flatMap((entrada) => entrada.eventos.map((evento) => ({ clave: entrada.clave, evento })))
     .slice(0, LIMITE_DIRECTOS_ANTERIORES);
 
   let html = "";
 
   if (proximos.length) {
-    html += '<p class="agenda-grupo">✦ Próximos directos</p>';
-    proximos.forEach((entrada) => {
-      entrada.eventos.forEach((evento) => {
-        html += tarjetaAgenda(entrada.clave, evento);
-      });
-    });
+    html += '<h3 class="agenda-grupo">Próximos</h3>';
+    html += proximos
+      .map(({ clave, evento }, indice) => tarjetaAgenda(clave, evento, indice === 0))
+      .join("");
   } else {
     html += `
       <div class="agenda-vacio">
-        <span class="agenda-vacio-icono" aria-hidden="true">🌙</span>
         <p class="agenda-vacio-titulo">Por ahora no hay directos anunciados</p>
         <p>Cuando se confirme el próximo, lo vas a ver acá arriba.</p>
       </div>`;
   }
 
   if (anteriores.length) {
-    html += '<p class="agenda-grupo">✦ Directos anteriores</p>';
-    anteriores.forEach(({ clave, evento }) => {
-      html += tarjetaAgenda(clave, evento);
-    });
+    html += `
+      <h3 class="agenda-grupo">Anteriores</h3>
+      <ul class="anteriores">${anteriores.map(({ clave, evento }) => filaAnterior(clave, evento)).join("")}</ul>`;
   }
 
   listaAgenda.innerHTML = html;
@@ -487,7 +587,7 @@ function mostrarDetalleMes(clave) {
       return `
         <li class="mes-detalle-evento">
           <span class="mes-detalle-hora">${escaparHTML(evento.hora)}</span>
-          <span class="mes-detalle-nombre">${escaparHTML(evento.titulo)}</span>
+          <span class="mes-detalle-nombre">${escaparHTML(tituloCorto(evento.titulo))}</span>
           <span class="mes-detalle-tipo mes-detalle-tipo--${tipo}">${TIPOS_DIRECTO[tipo].etiqueta}</span>
         </li>`;
     })
@@ -540,7 +640,7 @@ function renderMes() {
         .join("");
       const nombres = eventos
         .slice(0, 2)
-        .map((evento) => `<span class="mes-evento-nombre">${escaparHTML(evento.titulo)}</span>`)
+        .map((evento) => `<span class="mes-evento-nombre">${escaparHTML(tituloCorto(evento.titulo))}</span>`)
         .join("");
       const resto =
         eventos.length > 2 ? `<span class="mes-mas">+${eventos.length - 2} más</span>` : "";
@@ -644,3 +744,10 @@ botonesVista.forEach((boton, indice) => {
 });
 
 activarVistaDirectos("agenda");
+renderProximo();
+
+// La cuenta atrás avanza sola cada minuto.
+window.setInterval(() => {
+  renderProximo();
+  if (panelesVista.agenda && !panelesVista.agenda.hidden) renderAgenda();
+}, 60000);

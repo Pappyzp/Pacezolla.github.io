@@ -34,6 +34,7 @@ function crearPosterHTML(juego) {
       <span class="poster-tipo">${juego.genero}</span>
       <span class="poster-nota">${juego.nota.toFixed(1)}</span>
       <span class="poster-clasif">${juego.clasificacion}</span>
+      ${juego.favorito ? '<svg class="poster-favorito" role="img" aria-label="Favorito"><use href="#forma-corazon"></use></svg>' : ""}
     </span>
   `;
 }
@@ -116,7 +117,9 @@ function actualizarDestacado(indice) {
 
   metaDestacado.textContent = `${juego.genero} · ${juego.clasificacion} · ${juego.anio}`;
   tituloDestacado.textContent = juego.titulo;
-  notaDestacado.textContent = `${juego.nota.toFixed(1)}/5`;
+  notaDestacado.innerHTML = `
+    <span class="corazones" style="--nota: ${juego.nota}" aria-hidden="true"></span>
+    <span class="sr-only">Nota: </span>${juego.nota.toFixed(1)}<span class="sr-only"> de 5</span>`;
   resenaDestacado.textContent = juego.resena;
   contadorDestacado.textContent = `${indice + 1} de ${JUEGOS.length}`;
 }
@@ -167,8 +170,10 @@ function pintarDestacado() {
     });
   });
 
-  actualizarDestacado(0);
-  requestAnimationFrame(() => centrarDestacado(0, false));
+  // Empieza por el primer favorito.
+  const inicial = Math.max(0, JUEGOS.findIndex((juego) => juego.favorito));
+  actualizarDestacado(inicial);
+  requestAnimationFrame(() => centrarDestacado(inicial, false));
 }
 
 // Flechas del carrusel: avanzan y retroceden en bucle.
@@ -223,6 +228,17 @@ buscadorJuegos.addEventListener("input", () => {
   textoBusqueda = buscadorJuegos.value;
   pintarCatalogo();
 });
+
+// Favoritos de la página de inicio.
+const listaFavoritos = document.querySelector("#juegos-favoritos");
+if (listaFavoritos) {
+  listaFavoritos.innerHTML = JUEGOS.filter((juego) => juego.favorito)
+    // Sin repetir carátula (Portal 2 y Portal 2 Coop comparten la suya).
+    .filter((juego, i, lista) => lista.findIndex((otro) => otro.portada === juego.portada) === i)
+    .slice(0, 6)
+    .map((juego) => `<li role="img" aria-label="${juego.titulo}, ${juego.nota.toFixed(1)} de 5">${crearPosterHTML(juego)}</li>`)
+    .join("");
+}
 
 pintarDestacado();
 pintarCatalogo();

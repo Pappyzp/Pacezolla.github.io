@@ -136,6 +136,7 @@ function mostrarPagina(id, { desplazar = true, actualizarHash = true, animar = t
   });
 
   document.title = TITULOS[id] || TITULO_BASE;
+  document.body.dataset.pagina = id; // elige el color de la página en styles.css
 
   if (actualizarHash && window.location.hash !== `#${id}`) {
     try {
