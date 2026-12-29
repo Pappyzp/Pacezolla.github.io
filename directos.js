@@ -69,10 +69,10 @@ window.CALENDARIO = {
 
   directos: [
     { fecha: "2026-12-30", hora: "18:00", titulo: "Dibujando" },
-    { fecha: "2026-12-29", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Saplin" },
+    { fecha: "2026-12-29", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Sapling" },
     { fecha: "2026-12-25", hora: "18:00", titulo: "EXTENSIBLE DE NAVIDAD" },
     { fecha: "2026-12-21", hora: "18:00", titulo: "Directo de The Legend of Zelda Ocarina of Time" },
-    { fecha: "2026-12-11", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Saplin" },
+    { fecha: "2026-12-11", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Sapling" },
     { fecha: "2026-12-10", hora: "18:00", titulo: "Directo de Drunken Goddess Reflux" },
     { fecha: "2026-12-01", hora: "17:00", titulo: "EXTENSIBLE DE 1 DÍA" },
     { fecha: "2026-11-31", hora: "18:00", titulo: "Directo de Buckshot Roulette + Fortnite" },
