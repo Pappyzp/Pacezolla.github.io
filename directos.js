@@ -68,7 +68,13 @@ window.CALENDARIO = {
   ],
 
   directos: [
-    { fecha: "2026-12-30", hora: "18:00", titulo: "Dibujando" },
+    { fecha: "2027-01-08", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Sapling" },
+    { fecha: "2027-01-06", hora: "18:00", titulo: "Miércoles de dibujo" },
+    { fecha: "2027-01-04", hora: "18:00", titulo: "Directo de The Legend of Zelda Ocarina of Time" },
+    { fecha: "2027-01-03", hora: "18:00", titulo: "Domingo de Tomodachi Life" },
+    { fecha: "2027-01-02", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Sapling" },
+    { fecha: "2027-01-01", hora: "18:00", titulo: "Directo de The Floor Above" },
+    { fecha: "2026-12-30", hora: "18:00", titulo: "Directo hablando" },
     { fecha: "2026-12-29", hora: "18:00", titulo: "Directo de BUG FABLES: The Everlasting Sapling" },
     { fecha: "2026-12-25", hora: "18:00", titulo: "EXTENSIBLE DE NAVIDAD" },
     { fecha: "2026-12-21", hora: "18:00", titulo: "Directo de The Legend of Zelda Ocarina of Time" },
